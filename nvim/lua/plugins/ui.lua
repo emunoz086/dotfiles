@@ -1,164 +1,153 @@
 local gh = require('config.util').gh
+
+-- ============================================================
+-- UI & EDITING HELPERS
 -- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
 -- ============================================================
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
--- guess-indent, gitsigns, which-key, colorscheme, todo-comments, mini modules
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
 do
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-  --
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-  -- This will download the default branch of the plugin, which will usually be `main` or `master`
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-  --
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-  --
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-  -- automatically detecting and setting the indentation.
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-  -- We first install it from https://github.com/NMAC427/guess-indent.nvim
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  -- [[ guess-indent ]]
+  -- Detects tabstop/shiftwidth automatically from the file's contents.
+  -- https://github.com/NMAC427/guess-indent.nvim
   vim.pack.add { gh 'NMAC427/guess-indent.nvim' }
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  require('guess-indent').setup {}
 
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-  --
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  -- [[ gitsigns ]]
   -- Adds git related signs to the gutter, as well as utilities for managing changes
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  vim.pack.add { gh 'lewis6991/gitsigns.nvim' }
   local gitsigns = require 'gitsigns'
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  gitsigns.setup {
     signs = {
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+      add = { text = '+' }, ---@diagnostic disable-line: missing-fields
       change = { text = '~' }, ---@diagnostic disable-line: missing-fields
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+      delete = { text = '_' }, ---@diagnostic disable-line: missing-fields
       topdelete = { text = '‾' }, ---@diagnostic disable-line: missing-fields
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+      changedelete = { text = '~' }, ---@diagnostic disable-line: missing-fields
     },
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
     on_attach = function(bufnr)
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+      -- Navigation
       vim.keymap.set('n', ']c', function()
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+        if vim.wo.diff then
           vim.cmd.normal { ']c', bang = true }
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+        else
           gitsigns.nav_hunk 'next'
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-      end, { desc = 'Jump to next git [c]hange', buf = bufnr })
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+        end
+      end, { desc = 'Jump to next git [c]hange', buffer = bufnr })
       vim.keymap.set('n', '[c', function()
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+        if vim.wo.diff then
           vim.cmd.normal { '[c', bang = true }
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+        else
           gitsigns.nav_hunk 'prev'
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-      end, { desc = 'Jump to previous git [c]hange', buf = bufnr })
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+        end
+      end, { desc = 'Jump to previous git [c]hange', buffer = bufnr })
+
       -- Visual mode actions
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-      vim.keymap.set('v', '<leader>hr', function() gitsigns.reset_hunk { vim.fn.line '.', vim.fn.line 'v' } end, { desc = 'git [r]eset hunk', buf = bufnr })
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-      vim.keymap.set('n', '<leader>hs', gitsigns.stage_hunk, { desc = 'git [s]tage hunk', buf = bufnr })
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-      vim.keymap.set('n', '<leader>hS', gitsigns.stage_buffer, { desc = 'git [S]tage buffer', buf = bufnr })
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-      vim.keymap.set('n', '<leader>hp', gitsigns.preview_hunk, { desc = 'git [p]review hunk', buf = bufnr })
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-      vim.keymap.set('n', '<leader>hb', function() gitsigns.blame_line { full = true } end, { desc = 'git [b]lame line', buf = bufnr })
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-      vim.keymap.set('n', '<leader>hD', function() gitsigns.diffthis '~' end, { desc = 'git [D]iff against last commit', buf = bufnr })
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-      vim.keymap.set('n', '<leader>hq', gitsigns.setqflist, { desc = 'git hunk [q]uickfix list (all changes in this file)', buf = bufnr })
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-      vim.keymap.set('n', '<leader>tb', gitsigns.toggle_current_line_blame, { desc = '[T]oggle git show [b]lame line', buf = bufnr })
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-      -- Text object
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+      vim.keymap.set('v', '<leader>hs', function() gitsigns.stage_hunk { vim.fn.line '.', vim.fn.line 'v' } end, { desc = 'git [s]tage hunk', buffer = bufnr })
+      vim.keymap.set('v', '<leader>hr', function() gitsigns.reset_hunk { vim.fn.line '.', vim.fn.line 'v' } end, { desc = 'git [r]eset hunk', buffer = bufnr })
+
+      -- Normal mode actions
+      vim.keymap.set('n', '<leader>hs', gitsigns.stage_hunk, { desc = 'git [s]tage hunk', buffer = bufnr })
+      vim.keymap.set('n', '<leader>hr', gitsigns.reset_hunk, { desc = 'git [r]eset hunk', buffer = bufnr })
+      vim.keymap.set('n', '<leader>hS', gitsigns.stage_buffer, { desc = 'git [S]tage buffer', buffer = bufnr })
+      vim.keymap.set('n', '<leader>hR', gitsigns.reset_buffer, { desc = 'git [R]eset buffer', buffer = bufnr })
+      vim.keymap.set('n', '<leader>hp', gitsigns.preview_hunk, { desc = 'git [p]review hunk', buffer = bufnr })
+      vim.keymap.set('n', '<leader>hb', function() gitsigns.blame_line { full = true } end, { desc = 'git [b]lame line', buffer = bufnr })
+      vim.keymap.set('n', '<leader>hd', gitsigns.diffthis, { desc = 'git [d]iff against index', buffer = bufnr })
+      vim.keymap.set('n', '<leader>hD', function() gitsigns.diffthis '~' end, { desc = 'git [D]iff against last commit', buffer = bufnr })
+      vim.keymap.set('n', '<leader>hq', gitsigns.setqflist, { desc = 'git hunk [q]uickfix list (all changes in this file)', buffer = bufnr })
+
+      -- Toggles
+      vim.keymap.set('n', '<leader>tb', gitsigns.toggle_current_line_blame, { desc = '[T]oggle git show [b]lame line', buffer = bufnr })
+
+      -- Text object: `ih` selects the hunk under the cursor (e.g. `dih`, `vih`)
+      vim.keymap.set({ 'o', 'x' }, 'ih', gitsigns.select_hunk, { desc = 'git [i]nner [h]unk', buffer = bufnr })
     end,
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-  vim.pack.add { gh 'folke/which-key.nvim' }
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-    -- Delay between pressing a key and opening which-key (milliseconds)
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-    icons = { mappings = vim.g.have_nerd_font },
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-    spec = {
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-      { '<leader>t', group = '[T]oggle' },
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-      { 'gr', group = 'LSP Actions', mode = { 'n' } },
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
   }
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
 
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  -- [[ which-key ]]
+  -- Shows pending keybinds as you type them.
+  vim.pack.add { gh 'folke/which-key.nvim' }
+  require('which-key').setup {
+    -- Delay between pressing a key and opening which-key (milliseconds)
+    delay = 0,
+    icons = { mappings = vim.g.have_nerd_font },
+    spec = {
+      { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
+      { '<leader>t', group = '[T]oggle' },
+      { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
+      { 'gr', group = 'LSP Actions', mode = { 'n' } },
+    },
+  }
+
+  -- [[ todo-comments ]]
+  -- Highlight TODO, NOTE, FIXME, etc. in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  require('todo-comments').setup { signs = false }
 
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  -- [[ mini.nvim ]]
   --  A collection of various small independent plugins/modules
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  vim.pack.add { gh 'nvim-mini/mini.nvim' }
 
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
   if vim.g.have_nerd_font then
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
     -- Used for backwards compatibility with plugins that require `nvim-web-devicons` (e.g. telescope.nvim)
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+    require('mini.icons').setup()
+    require('mini.icons').mock_nvim_web_devicons()
   end
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+
   -- Better Around/Inside textobjects
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
   -- Examples:
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  --  - va)  - [V]isually select [A]round [)]paren
+  --  - yinq - [Y]ank [I]nside [N]ext [Q]uote
   --  - yiiq - [Y]ank [I]nside [I]+1 [Q]uote
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  --  - ci'  - [C]hange [I]nside [']quote
   require('mini.ai').setup {
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
     mappings = {
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+      around_next = 'aa',
       inside_next = 'ii',
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+    },
     n_lines = 500,
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  }
 
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  -- Add/delete/replace surroundings (brackets, quotes, etc.)
   --
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  -- - saiw) - [S]urround [A]dd [I]nner [W]ord [)]Paren
   -- - sd'   - [S]urround [D]elete [']quotes
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  -- - sr)'  - [S]urround [R]eplace [)] [']
   require('mini.surround').setup()
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-  -- Neotree Plugin
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-  {
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-    version = vim.version.range('3')
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-  -- dependencies
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-  "https://github.com/MunifTanjim/nui.nvim",
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-  "https://github.com/nvim-tree/nvim-web-devicons",
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
 
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
-
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
   -- Simple and easy statusline.
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  --  You could remove this setup call if you don't like it,
   --  and try some other statusline plugin
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  local statusline = require 'mini.statusline'
   -- Set `use_icons` to true if you have a Nerd Font
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  statusline.setup { use_icons = vim.g.have_nerd_font }
 
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  -- You can configure sections in the statusline by overriding their
   -- default behavior. For example, here we set the section for
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  -- cursor location to LINE:COLUMN
   ---@diagnostic disable-next-line: duplicate-set-field
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+  statusline.section_location = function() return '%2l:%-2v' end
 
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
   --  Check out: https://github.com/nvim-mini/mini.nvim
--- guess-indent, gitsigns, which-key, todo-comments, mini modules, neo-tree
+
+  -- [[ neo-tree ]]
+  -- File explorer. Press `\` to reveal the current file, `\` again inside it to close.
+  vim.pack.add {
+    -- dependencies
+    gh 'nvim-lua/plenary.nvim',
+    gh 'MunifTanjim/nui.nvim',
+    gh 'nvim-tree/nvim-web-devicons',
+    { src = gh 'nvim-neo-tree/neo-tree.nvim', version = vim.version.range '3' },
+  }
+  require('neo-tree').setup {
+    filesystem = {
+      window = {
+        mappings = {
+          ['\\'] = 'close_window',
+        },
+      },
+    },
+  }
+  vim.keymap.set('n', '\\', '<cmd>Neotree reveal<CR>', { desc = 'NeoTree reveal', silent = true })
+end
+
+-- vim: ts=2 sts=2 sw=2 et

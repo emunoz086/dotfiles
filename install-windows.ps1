@@ -2,7 +2,7 @@
 # Windows setup for the Neovim config in this repo.
 #
 #   1. Installs dependencies with winget (skips anything already installed)
-#   2. Links %LOCALAPPDATA%\nvim -> <this repo>\nvim  (a directory junction, no admin needed)
+#   2. Links %LOCALAPPDATA%\nvim -> <this repo>\neovim  (a directory junction, no admin needed)
 #
 # Run from PowerShell (not as admin):
 #   Set-ExecutionPolicy -Scope Process Bypass; .\install-windows.ps1
@@ -51,7 +51,7 @@ $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' +
             [Environment]::GetEnvironmentVariable('Path', 'User')
 
 Write-Host "`n== Linking config ==" -ForegroundColor Cyan
-$repoNvim = Join-Path $PSScriptRoot 'nvim'
+$repoNvim = Join-Path $PSScriptRoot 'neovim'
 $target   = Join-Path $env:LOCALAPPDATA 'nvim'
 
 $existing = Get-Item $target -Force -ErrorAction SilentlyContinue

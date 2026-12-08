@@ -4,7 +4,7 @@ My configs, shared between Windows and Ubuntu (dual boot).
 
 ```
 dotfiles/
-├── nvim/                 Neovim config (linked into place by the install scripts)
+├── neovim/               Neovim config (linked into place by the install scripts)
 ├── install-windows.ps1   Windows: installs dependencies + links the config
 └── install-ubuntu.sh     Ubuntu:  installs dependencies + links the config
 ```
@@ -19,7 +19,7 @@ cd $HOME\dotfiles
 Set-ExecutionPolicy -Scope Process Bypass; .\install-windows.ps1
 ```
 
-Links `%LOCALAPPDATA%\nvim` → `~\dotfiles\nvim` (a directory junction, no admin needed).
+Links `%LOCALAPPDATA%\nvim` → `~\dotfiles\neovim` (a directory junction, no admin needed).
 
 ### Ubuntu
 
@@ -28,7 +28,7 @@ git clone https://github.com/emunoz086/dotfiles.git ~/dotfiles
 cd ~/dotfiles && ./install-ubuntu.sh
 ```
 
-Links `~/.config/nvim` → `~/dotfiles/nvim`.
+Links `~/.config/nvim` → `~/dotfiles/neovim`.
 
 Both scripts back up an existing config folder before linking, skip anything already installed, and can be re-run safely.
 Afterwards set your terminal font to **JetBrainsMono Nerd Font** and run `nvim`; the first launch downloads the plugins.
@@ -51,7 +51,7 @@ Afterwards set your terminal font to **JetBrainsMono Nerd Font** and run `nvim`;
 Based on kickstart.nvim, split into modules:
 
 ```
-nvim/
+neovim/
 ├── init.lua              theme line + loads everything below
 ├── nvim-pack-lock.json   pinned plugin versions (same on both machines)
 └── lua/
@@ -61,7 +61,7 @@ nvim/
 
 ### Changing the colorscheme
 
-Edit the one line at the top of `nvim/init.lua`:
+Edit the one line at the top of `neovim/init.lua`:
 
 ```lua
 vim.g.theme = 'tokyonight-night'
@@ -82,4 +82,4 @@ Leader is `<Space>`. Press it and wait to see every keymap (which-key).
 
 ### Updating plugins
 
-`:lua vim.pack.update()`. Then commit `nvim/nvim-pack-lock.json` so the other machine gets the same versions.
+`:lua vim.pack.update()`. Then commit `neovim/nvim-pack-lock.json` so the other machine gets the same versions.

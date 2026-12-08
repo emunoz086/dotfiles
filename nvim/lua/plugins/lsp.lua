@@ -108,7 +108,13 @@ do
   --  See `:help lsp-config` for information about keys and how to configure
   ---@type table<string, vim.lsp.Config>
   local servers = {
-       clangd = {},
+    clangd = {
+      -- On Windows, clangd assumes the MSVC toolchain and can't find headers like
+      -- <stdio.h> unless Visual Studio is installed. Target MinGW instead so it uses
+      -- the gcc headers (C:\mingw64). Only applies to files with no
+      -- compile_commands.json / compile_flags.txt. Ubuntu works out of the box.
+      init_options = vim.fn.has 'win32' == 1 and { fallbackFlags = { '--target=x86_64-w64-mingw32' } } or nil,
+    },
     -- gopls = {},
     -- pyright = {},
     -- tsc = {},
