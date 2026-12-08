@@ -1,0 +1,162 @@
+<!doctype html>
+<!--
+  Top bar for GlazeWM, based on Zebar's `starter/with-glazewm` widget.
+  Layout:  [logo | workspaces | window title]   [clock]   [mode | paused | tiling | net | cpu | mem | battery]
+  Colors live in theme.css (written by themes/set-theme.ps1); layout in styles.css.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" type="text/css" href="./styles.css" />
+
+    <!-- Lets React run without a build step via the "text/babel" script below. -->
+    <script
+      src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"
+      integrity="sha256-aS0B0wnsaDByLfE16h4MDCP1fQFccysd1YWOcV+gbBo="
+      crossorigin="anonymous"
+    ></script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+      import React, { useState, useEffect } from 'https://esm.sh/react@18';
+      import { createRoot } from 'https://esm.sh/react-dom@18/client';
+      import * as zebar from 'https://esm.sh/zebar@3.0';
+
+      const providers = zebar.createProviderGroup({
+        glazewm: { type: 'glazewm' },
+        network: { type: 'network' },
+        cpu: { type: 'cpu' },
+        memory: { type: 'memory' },
+        battery: { type: 'battery' },
+        // Luxon format tokens: https://moment.github.io/luxon/#/formatting?id=table-of-tokens
+        date: { type: 'date', formatting: 'EEE d MMM  HH:mm' },
+      });
+
+      createRoot(document.getElementById('root')).render(<App />);
+
+      function networkIcon(network) {
+        switch (network.defaultInterface?.type) {
+          case 'ethernet':
+            return 'nf-md-ethernet_cable';
+          case 'proprietary_virtual':
+            return 'nf-md-shield_lock_outline';
+          case 'wifi': {
+            const s = network.defaultGateway?.signalStrength ?? 0;
+            if (s >= 80) return 'nf-md-wifi_strength_4';
+            if (s >= 65) return 'nf-md-wifi_strength_3';
+            if (s >= 40) return 'nf-md-wifi_strength_2';
+            if (s >= 25) return 'nf-md-wifi_strength_1';
+            return 'nf-md-wifi_strength_outline';
+          }
+          default:
+            return 'nf-md-wifi_strength_off_outline';
+        }
+      }
+
+      function batteryIcon(battery) {
+        const p = battery.chargePercent;
+        if (p > 90) return 'nf-fa-battery_4';
+        if (p > 70) return 'nf-fa-battery_3';
+        if (p > 40) return 'nf-fa-battery_2';
+        if (p > 20) return 'nf-fa-battery_1';
+        return 'nf-fa-battery_0';
+      }
+
+      function App() {
+        const [output, setOutput] = useState(providers.outputMap);
+
+        useEffect(() => {
+          providers.onOutput(() => setOutput(providers.outputMap));
+        }, []);
+
+        const wm = output.glazewm;
+        const focused = wm?.focusedContainer;
+        const windowTitle = focused?.type === 'window' ? focused.title : '';
+
+        return (
+          <div className="app">
+            <div className="left">
+              <i className="logo nf nf-fa-windows"></i>
+              {wm && (
+                <div className="workspaces">
+                  {wm.currentWorkspaces.map(ws => (
+                    <button
+                      key={ws.name}
+                      className={`workspace ${ws.hasFocus ? 'focused' : ''} ${ws.isDisplayed ? 'displayed' : ''}`}
+                      onClick={() => wm.runCommand(`focus --workspace ${ws.name}`)}
+                    >
+                      {ws.displayName ?? ws.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {windowTitle && <span className="window-title">{windowTitle}</span>}
+            </div>
+
+            <div className="center">
+              <span className="clock">{output.date?.formatted}</span>
+            </div>
+
+            <div className="right">
+              {wm && (
+                <>
+                  {wm.bindingModes.map(mode => (
+                    <button
+                      key={mode.name}
+                      className="binding-mode"
+                      onClick={() => wm.runCommand(`wm-disable-binding-mode --name ${mode.name}`)}
+                    >
+                      {(mode.displayName ?? mode.name).toUpperCase()}
+                    </button>
+                  ))}
+                  {wm.isPaused && (
+                    <button className="paused-button" onClick={() => wm.runCommand('wm-toggle-pause')}>
+                      PAUSED
+                    </button>
+                  )}
+                  <button
+                    className={`tiling-direction nf ${wm.tilingDirection === 'horizontal' ? 'nf-md-swap_horizontal' : 'nf-md-swap_vertical'}`}
+                    title="Toggle tiling direction (Alt+V)"
+                    onClick={() => wm.runCommand('toggle-tiling-direction')}
+                  ></button>
+                </>
+              )}
+
+              {output.network && (
+                <div className="module network">
+                  <i className={`nf ${networkIcon(output.network)}`}></i>
+                  {output.network.defaultGateway?.ssid ?? ''}
+                </div>
+              )}
+
+              {output.cpu && (
+                <div className="module cpu">
+                  <i className="nf nf-oct-cpu"></i>
+                  <span className={output.cpu.usage > 85 ? 'high-usage' : ''}>{Math.round(output.cpu.usage)}%</span>
+                </div>
+              )}
+
+              {output.memory && (
+                <div className="module memory">
+                  <i className="nf nf-fae-chip"></i>
+                  <span className={output.memory.usage > 85 ? 'high-usage' : ''}>{Math.round(output.memory.usage)}%</span>
+                </div>
+              )}
+
+              {output.battery && (
+                <div className="module battery">
+                  {output.battery.isCharging && <i className="nf nf-md-power_plug charging-icon"></i>}
+                  <i className={`nf ${batteryIcon(output.battery)}`}></i>
+                  {Math.round(output.battery.chargePercent)}%
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      }
+    </script>
+  </body>
+</html>

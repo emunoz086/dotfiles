@@ -1,0 +1,183 @@
+/* Nerd Font icon classes (nf-...). Cheatsheet: https://www.nerdfonts.com/cheat-sheet */
+@import 'https://www.nerdfonts.com/assets/css/webfont.css';
+/* Palette variables (--bg, --fg, --accent, ...) */
+@import './theme.css';
+
+:root {
+  --text-size: 13px;
+  --radius: 8px;
+  --bar-opacity: 92%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'JetBrainsMono Nerd Font', 'JetBrainsMono NF', ui-monospace, monospace;
+  font-size: var(--text-size);
+  color: var(--fg);
+  user-select: none;
+}
+
+#root {
+  height: 100%;
+  /* Space around the bar so it floats; matches GlazeWM's 4px gaps.
+     Widget is 30px tall (zpack.json) -> 4px margin + 26px bar.
+     If you change these, update gaps.outer_gap.top in glazewm/config.yaml
+     (= widget height + gap). */
+  padding: 4px 4px 0;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 100%;
+  padding: 0 2px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg) var(--bar-opacity), transparent);
+  border: 1px solid var(--surface);
+}
+
+.left,
+.center,
+.right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.center {
+  justify-content: center;
+}
+
+.right {
+  justify-content: flex-end;
+}
+
+i {
+  font-style: normal;
+  margin-right: 6px;
+  color: var(--accent);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  cursor: pointer;
+}
+
+/* Workspaces */
+.logo {
+  color: var(--accent);
+  margin: 0 8px 0 4px;
+}
+
+.workspaces {
+  display: flex;
+  gap: 4px;
+}
+
+.workspace {
+  min-width: 26px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  transition: background 120ms, color 120ms;
+}
+
+.workspace.displayed {
+  color: var(--fg);
+  background: var(--surface);
+}
+
+.workspace.focused {
+  color: var(--bg);
+  background: var(--accent);
+  font-weight: bold;
+}
+
+.workspace:hover:not(.focused) {
+  color: var(--fg);
+  background: var(--surface);
+}
+
+.window-title {
+  color: var(--muted);
+  margin-left: 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 40vw;
+}
+
+/* Clock */
+.clock {
+  color: var(--fg);
+  font-weight: bold;
+}
+
+/* Right-hand modules */
+.module {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.binding-mode,
+.paused-button {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--bg);
+  background: var(--yellow);
+  font-weight: bold;
+}
+
+.paused-button {
+  background: var(--red);
+}
+
+.tiling-direction {
+  height: 22px;
+  width: 26px;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent2);
+}
+
+.cpu i {
+  color: var(--accent2);
+}
+
+.memory i {
+  color: var(--green);
+}
+
+.battery i {
+  color: var(--yellow);
+}
+
+.high-usage {
+  color: var(--red);
+}
+
+.charging-icon {
+  color: var(--green) !important;
+  margin-right: 2px;
+}

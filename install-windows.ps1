@@ -1,8 +1,11 @@
 # ============================================================
-# Windows setup for the Neovim config in this repo.
+# Windows setup for this repo: Neovim, GlazeWM (tiling WM) and Zebar (bar).
 #
 #   1. Installs dependencies with winget (skips anything already installed)
-#   2. Links %LOCALAPPDATA%\nvim -> <this repo>\neovim  (a directory junction, no admin needed)
+#   2. Links configs into place with directory junctions (no admin needed):
+#        %LOCALAPPDATA%\nvim  -> <this repo>\neovim
+#        ~\.glzr\glazewm     -> <this repo>\glazewm
+#        ~\.glzr\zebar       -> <this repo>\zebar
 #
 # Run from PowerShell (not as admin):
 #   Set-ExecutionPolicy -Scope Process Bypass; .\install-windows.ps1
@@ -19,7 +22,9 @@ $packages = [ordered]@{
   'tree-sitter.tree-sitter-cli'       = 'nvim-treesitter (main branch) builds parsers with it'
   'BrechtSanders.WinLibs.POSIX.UCRT'  = 'gcc: compiles treesitter parsers'
   'ezwinports.make'                   = 'make: builds telescope-fzf-native'
-  'DEVCOM.JetBrainsMonoNerdFont'      = 'Nerd Font for icons'
+  'DEVCOM.JetBrainsMonoNerdFont'      = 'Nerd Font for icons (Neovim and the Zebar bar)'
+  'glzr-io.glazewm'                   = 'GlazeWM tiling window manager'
+  'glzr-io.zebar'                     = 'Zebar status bar (GlazeWM starts it)'
 }
 
 # If the program is already on PATH (installed some other way), don't install a second copy
@@ -50,22 +55,34 @@ foreach ($id in $packages.Keys) {
 $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' +
             [Environment]::GetEnvironmentVariable('Path', 'User')
 
-Write-Host "`n== Linking config ==" -ForegroundColor Cyan
-$repoNvim = Join-Path $PSScriptRoot 'neovim'
-$target   = Join-Path $env:LOCALAPPDATA 'nvim'
+Write-Host "`n== Linking configs ==" -ForegroundColor Cyan
 
-$existing = Get-Item $target -Force -ErrorAction SilentlyContinue
-if ($existing -and $existing.LinkType -and ($existing.Target -contains $repoNvim)) {
-  Write-Host "  [skip] $target already links to $repoNvim" -ForegroundColor DarkGray
-} else {
+# Point $target at $source with a junction. Anything already at $target that
+# isn't that link gets moved aside to <target>.bak-<timestamp>.
+function Set-ConfigLink([string]$source, [string]$target) {
+  if (-not (Test-Path $source)) {
+    Write-Warning "$source doesn't exist; leaving $target alone"
+    return
+  }
+  $existing = Get-Item $target -Force -ErrorAction SilentlyContinue
+  if ($existing -and $existing.LinkType -and ($existing.Target -contains $source)) {
+    Write-Host "  [skip] $target already links to $source" -ForegroundColor DarkGray
+    return
+  }
   if ($existing) {
     $backup = "$target.bak-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
     Write-Host "  Moving existing $target -> $backup"
     Move-Item $target $backup
   }
-  New-Item -ItemType Junction -Path $target -Target $repoNvim | Out-Null
-  Write-Host "  Linked $target -> $repoNvim"
+  New-Item -ItemType Directory -Force (Split-Path $target -Parent) | Out-Null
+  New-Item -ItemType Junction -Path $target -Target $source | Out-Null
+  Write-Host "  Linked $target -> $source"
 }
+
+$glzr = Join-Path $HOME '.glzr'
+Set-ConfigLink (Join-Path $PSScriptRoot 'neovim')  (Join-Path $env:LOCALAPPDATA 'nvim')
+Set-ConfigLink (Join-Path $PSScriptRoot 'glazewm') (Join-Path $glzr 'glazewm')
+Set-ConfigLink (Join-Path $PSScriptRoot 'zebar')   (Join-Path $glzr 'zebar')
 
 Write-Host "`n== Check ==" -ForegroundColor Cyan
 foreach ($exe in 'nvim', 'git', 'rg', 'fd', 'node', 'tree-sitter', 'gcc', 'make') {
@@ -83,4 +100,8 @@ Done. Next steps:
      (Windows Terminal: Settings > your profile > Appearance > Font face).
   2. Open a NEW terminal and run: nvim
      The first launch downloads all plugins; restart nvim once it finishes.
+  3. Start GlazeWM from the Start menu (it launches the Zebar bar).
+     Alt+Shift+E quits it, Alt+Shift+R reloads the config.
+  4. Switch colors for GlazeWM, Zebar and Neovim together:
+     .\themes\set-theme.ps1 rose-pine     (no argument lists the themes)
 "@

@@ -2,6 +2,10 @@
 .DS_Store
 Thumbs.db
 
+# Zebar writes these into its config dir (~/.glzr/zebar -> zebar/)
+zebar/errors.log
+zebar/.marketplace/
+
 # editor backups / swap
 *.bak
 *.swp

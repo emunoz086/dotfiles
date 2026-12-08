@@ -1,0 +1,37 @@
+{
+  "tokyonight-night": {
+    "bg": "#1a1b26", "bgAlt": "#16161e", "surface": "#292e42", "fg": "#c0caf5", "muted": "#565f89",
+    "accent": "#7aa2f7", "accent2": "#bb9af7", "red": "#f7768e", "green": "#9ece6a", "yellow": "#e0af68",
+    "borderActive": "#7aa2f7", "borderInactive": "#3b4261"
+  },
+  "tokyonight-storm": {
+    "bg": "#24283b", "bgAlt": "#1f2335", "surface": "#292e42", "fg": "#c0caf5", "muted": "#565f89",
+    "accent": "#7aa2f7", "accent2": "#bb9af7", "red": "#f7768e", "green": "#9ece6a", "yellow": "#e0af68",
+    "borderActive": "#7aa2f7", "borderInactive": "#3b4261"
+  },
+  "tokyonight-moon": {
+    "bg": "#222436", "bgAlt": "#1e2030", "surface": "#2f334d", "fg": "#c8d3f5", "muted": "#636da6",
+    "accent": "#82aaff", "accent2": "#c099ff", "red": "#ff757f", "green": "#c3e88d", "yellow": "#ffc777",
+    "borderActive": "#82aaff", "borderInactive": "#444a73"
+  },
+  "rose-pine": {
+    "bg": "#191724", "bgAlt": "#1f1d2e", "surface": "#26233a", "fg": "#e0def4", "muted": "#6e6a86",
+    "accent": "#c4a7e7", "accent2": "#ebbcba", "red": "#eb6f92", "green": "#9ccfd8", "yellow": "#f6c177",
+    "borderActive": "#ebbcba", "borderInactive": "#524f67"
+  },
+  "rose-pine-moon": {
+    "bg": "#232136", "bgAlt": "#2a273f", "surface": "#393552", "fg": "#e0def4", "muted": "#6e6a86",
+    "accent": "#c4a7e7", "accent2": "#ea9a97", "red": "#eb6f92", "green": "#9ccfd8", "yellow": "#f6c177",
+    "borderActive": "#ea9a97", "borderInactive": "#56526e"
+  },
+  "catppuccin-mocha": {
+    "bg": "#1e1e2e", "bgAlt": "#181825", "surface": "#313244", "fg": "#cdd6f4", "muted": "#6c7086",
+    "accent": "#cba6f7", "accent2": "#89b4fa", "red": "#f38ba8", "green": "#a6e3a1", "yellow": "#f9e2af",
+    "borderActive": "#cba6f7", "borderInactive": "#45475a"
+  },
+  "kanagawa-wave": {
+    "bg": "#1f1f28", "bgAlt": "#16161d", "surface": "#2a2a37", "fg": "#dcd7ba", "muted": "#727169",
+    "accent": "#7e9cd8", "accent2": "#957fb8", "red": "#e46876", "green": "#98bb6c", "yellow": "#e6c384",
+    "borderActive": "#7e9cd8", "borderInactive": "#54546d"
+  }
+}
