@@ -12,7 +12,7 @@
 --   rose-pine         rose-pine-main    rose-pine-moon   rose-pine-dawn
 --   catppuccin-mocha  catppuccin-macchiato  catppuccin-frappe  catppuccin-latte
 --   kanagawa-wave     kanagawa-dragon   kanagawa-lotus
-vim.g.theme = 'tokyonight-night'
+vim.g.theme = 'catppuccin-macchiato '
 
 -- Core settings (leader key is set in here, so it must come before plugins)
 require 'config.options'
