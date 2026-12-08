@@ -4,7 +4,7 @@ My configs, shared between Windows and Ubuntu (dual boot).
 
 ```
 dotfiles/
-├── neovim/               Neovim config (linked into place by the install scripts)
+├── nvim/                 Neovim config (linked into place by the install scripts)
 ├── glazewm/              Windows: GlazeWM tiling window manager config
 ├── zebar/                Windows: Zebar top bar (widget pack `rice`)
 ├── themes/               one palette file + set-theme.ps1 to recolor everything
@@ -23,7 +23,7 @@ Set-ExecutionPolicy -Scope Process Bypass; .\install-windows.ps1
 ```
 
 Links (directory junctions, no admin needed):
-`%LOCALAPPDATA%\nvim` → `~\dotfiles\neovim`, `~\.glzr\glazewm` → `~\dotfiles\glazewm`, `~\.glzr\zebar` → `~\dotfiles\zebar`.
+`%LOCALAPPDATA%\nvim` → `~\dotfiles\nvim`, `~\.glzr\glazewm` → `~\dotfiles\glazewm`, `~\.glzr\zebar` → `~\dotfiles\zebar`.
 
 ### Ubuntu
 
@@ -32,7 +32,7 @@ git clone https://github.com/emunoz086/dotfiles.git ~/dotfiles
 cd ~/dotfiles && ./install-ubuntu.sh
 ```
 
-Links `~/.config/nvim` → `~/dotfiles/neovim`.
+Links `~/.config/nvim` → `~/dotfiles/nvim`.
 
 Both scripts back up an existing config folder before linking, skip anything already installed, and can be re-run safely.
 Afterwards set your terminal font to **JetBrainsMono Nerd Font** and run `nvim`; the first launch downloads the plugins.
@@ -55,7 +55,7 @@ Afterwards set your terminal font to **JetBrainsMono Nerd Font** and run `nvim`;
 Based on kickstart.nvim, split into modules:
 
 ```
-neovim/
+nvim/
 ├── init.lua              theme line + loads everything below
 ├── nvim-pack-lock.json   pinned plugin versions (same on both machines)
 └── lua/
@@ -65,7 +65,7 @@ neovim/
 
 ### Changing the colorscheme
 
-Edit the one line at the top of `neovim/init.lua`:
+Edit the one line at the top of `nvim/init.lua`:
 
 ```lua
 vim.g.theme = 'tokyonight-night'
@@ -86,7 +86,7 @@ Leader is `<Space>`. Press it and wait to see every keymap (which-key).
 
 ### Updating plugins
 
-`:lua vim.pack.update()`. Then commit `neovim/nvim-pack-lock.json` so the other machine gets the same versions.
+`:lua vim.pack.update()`. Then commit `nvim/nvim-pack-lock.json` so the other machine gets the same versions.
 
 ## Windows rice (GlazeWM + Zebar)
 

@@ -3,7 +3,7 @@
 #
 #   1. Installs dependencies with winget (skips anything already installed)
 #   2. Links configs into place with directory junctions (no admin needed):
-#        %LOCALAPPDATA%\nvim  -> <this repo>\neovim
+#        %LOCALAPPDATA%\nvim  -> <this repo>\nvim
 #        ~\.glzr\glazewm     -> <this repo>\glazewm
 #        ~\.glzr\zebar       -> <this repo>\zebar
 #
@@ -80,7 +80,7 @@ function Set-ConfigLink([string]$source, [string]$target) {
 }
 
 $glzr = Join-Path $HOME '.glzr'
-Set-ConfigLink (Join-Path $PSScriptRoot 'neovim')  (Join-Path $env:LOCALAPPDATA 'nvim')
+Set-ConfigLink (Join-Path $PSScriptRoot 'nvim')    (Join-Path $env:LOCALAPPDATA 'nvim')
 Set-ConfigLink (Join-Path $PSScriptRoot 'glazewm') (Join-Path $glzr 'glazewm')
 Set-ConfigLink (Join-Path $PSScriptRoot 'zebar')   (Join-Path $glzr 'zebar')
 

@@ -10,7 +10,7 @@
 # What it touches:
 #   glazewm/config.yaml   lines tagged `# theme:<key>` (window border colors)
 #   zebar/rice/theme.css  CSS variables for the bar (regenerated)
-#   neovim/init.lua       the `vim.g.theme = '...'` line
+#   nvim/init.lua         the `vim.g.theme = '...'` line
 # Then reloads GlazeWM and restarts Zebar if they are running.
 # ============================================================
 param([string]$Name)
@@ -67,7 +67,8 @@ $css = @"
 Write-Text (Join-Path $repo 'zebar\rice\theme.css') ($css -replace "`r`n", "`n")
 
 # --- Neovim: set vim.g.theme ---------------------------------------------------
-$initLua = @('neovim\init.lua', 'nvim\init.lua') | ForEach-Object { Join-Path $repo $_ } | Where-Object { Test-Path $_ } | Select-Object -First 1
+$initLua = Join-Path $repo 'nvim\init.lua'
+if (-not (Test-Path $initLua)) { $initLua = $null }
 if ($initLua) {
   $lua = [IO.File]::ReadAllText($initLua)
   $lua = [regex]::Replace($lua, "(?m)^vim\.g\.theme\s*=\s*'[^']*'", "vim.g.theme = '$Name'")

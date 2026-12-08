@@ -3,7 +3,7 @@
 # Ubuntu setup for the Neovim config in this repo.
 #
 #   1. Installs dependencies (apt, plus GitHub downloads where apt is too old)
-#   2. Links ~/.config/nvim -> <this repo>/neovim
+#   2. Links ~/.config/nvim -> <this repo>/nvim
 #
 # Run:  ./install-ubuntu.sh      (asks for sudo when needed)
 # ============================================================
@@ -85,16 +85,16 @@ fi
 info "== Linking config =="
 target="$HOME/.config/nvim"
 mkdir -p "$HOME/.config"
-if [ -L "$target" ] && [ "$(readlink -f "$target")" = "$REPO_DIR/neovim" ]; then
-  skip "$target already links to $REPO_DIR/neovim"
+if [ -L "$target" ] && [ "$(readlink -f "$target")" = "$REPO_DIR/nvim" ]; then
+  skip "$target already links to $REPO_DIR/nvim"
 else
   if [ -e "$target" ] || [ -L "$target" ]; then
     backup="$target.bak-$(date +%Y%m%d-%H%M%S)"
     echo "  Moving existing $target -> $backup"
     mv "$target" "$backup"
   fi
-  ln -s "$REPO_DIR/neovim" "$target"
-  echo "  Linked $target -> $REPO_DIR/neovim"
+  ln -s "$REPO_DIR/nvim" "$target"
+  echo "  Linked $target -> $REPO_DIR/nvim"
 fi
 
 # ------------------------------------------------------------
