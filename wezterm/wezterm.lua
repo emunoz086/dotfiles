@@ -84,11 +84,17 @@ else
   nvim_state_file = data .. '/nvim/transparent'
 end
 
+-- How see-through the background is when transparency is on:
+-- 0.0 = invisible background (text only), 1.0 = solid. Lower = more see-through.
+local transparent_opacity = 0.85
+
 local transparent = file_exists(nvim_state_file)
-config.window_background_opacity = transparent and 0.80 or 1.0
+config.window_background_opacity = transparent and transparent_opacity or 1.0
 if is_windows then
-  -- Blurs whatever is behind the window (Windows 11). Only visible when transparent.
-  config.win32_system_backdrop = transparent and 'Acrylic' or 'Auto'
+  -- No blur/tint behind the window, so other windows show through clearly.
+  -- For a frosted look instead, use 'Acrylic' (blurs heavily) and close and
+  -- reopen WezTerm: the backdrop is only applied when a window opens.
+  config.win32_system_backdrop = 'Disable'
 end
 
 wezterm.on('user-var-changed', function(_, _, name, _)
