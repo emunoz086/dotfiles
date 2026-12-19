@@ -3,7 +3,8 @@
 # Ubuntu setup for the Neovim config in this repo.
 #
 #   1. Installs dependencies (apt, plus GitHub downloads where apt is too old)
-#   2. Links ~/.config/nvim -> <this repo>/nvim
+#   2. Links ~/.config/nvim    -> <this repo>/nvim
+#            ~/.config/wezterm -> <this repo>/wezterm  (config only; install WezTerm yourself)
 #
 # Run:  ./install-ubuntu.sh      (asks for sudo when needed)
 # ============================================================
@@ -82,20 +83,26 @@ else
 fi
 
 # ------------------------------------------------------------
-info "== Linking config =="
-target="$HOME/.config/nvim"
+info "== Linking configs =="
 mkdir -p "$HOME/.config"
-if [ -L "$target" ] && [ "$(readlink -f "$target")" = "$REPO_DIR/nvim" ]; then
-  skip "$target already links to $REPO_DIR/nvim"
-else
+# link <source> <target>: anything already at target that isn't this link
+# gets moved aside to <target>.bak-<timestamp>.
+link() {
+  local source="$1" target="$2"
+  if [ -L "$target" ] && [ "$(readlink -f "$target")" = "$source" ]; then
+    skip "$target already links to $source"
+    return
+  fi
   if [ -e "$target" ] || [ -L "$target" ]; then
-    backup="$target.bak-$(date +%Y%m%d-%H%M%S)"
+    local backup="$target.bak-$(date +%Y%m%d-%H%M%S)"
     echo "  Moving existing $target -> $backup"
     mv "$target" "$backup"
   fi
-  ln -s "$REPO_DIR/nvim" "$target"
-  echo "  Linked $target -> $REPO_DIR/nvim"
-fi
+  ln -s "$source" "$target"
+  echo "  Linked $target -> $source"
+}
+link "$REPO_DIR/nvim"    "$HOME/.config/nvim"
+link "$REPO_DIR/wezterm" "$HOME/.config/wezterm"
 
 # ------------------------------------------------------------
 info "== Check =="

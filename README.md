@@ -5,6 +5,7 @@ My configs, shared between Windows and Ubuntu (dual boot).
 ```
 dotfiles/
 ├── nvim/                 Neovim config (linked into place by the install scripts)
+├── wezterm/              WezTerm terminal config (Windows + Ubuntu)
 ├── glazewm/              Windows: GlazeWM tiling window manager config
 ├── zebar/                Windows: Zebar top bar (widget pack `rice`)
 ├── themes/               one palette file + set-theme.ps1 to recolor everything
@@ -23,7 +24,7 @@ Set-ExecutionPolicy -Scope Process Bypass; .\install-windows.ps1
 ```
 
 Links (directory junctions, no admin needed):
-`%LOCALAPPDATA%\nvim` → `~\dotfiles\nvim`, `~\.glzr\glazewm` → `~\dotfiles\glazewm`, `~\.glzr\zebar` → `~\dotfiles\zebar`.
+`%LOCALAPPDATA%\nvim` → `~\dotfiles\nvim`, `~\.config\wezterm` → `~\dotfiles\wezterm`, `~\.glzr\glazewm` → `~\dotfiles\glazewm`, `~\.glzr\zebar` → `~\dotfiles\zebar`.
 
 ### Ubuntu
 
@@ -32,7 +33,7 @@ git clone https://github.com/emunoz086/dotfiles.git ~/dotfiles
 cd ~/dotfiles && ./install-ubuntu.sh
 ```
 
-Links `~/.config/nvim` → `~/dotfiles/nvim`.
+Links `~/.config/nvim` → `~/dotfiles/nvim` and `~/.config/wezterm` → `~/dotfiles/wezterm` (install WezTerm yourself on Ubuntu).
 
 Both scripts back up an existing config folder before linking, skip anything already installed, and can be re-run safely.
 Afterwards set your terminal font to **JetBrainsMono Nerd Font** and run `nvim`; the first launch downloads the plugins.
@@ -78,7 +79,7 @@ Installed: `tokyonight-{night,storm,moon,day}`, `rose-pine{,-main,-moon,-dawn}`,
 
 | Key | Action |
 |---|---|
-| `<leader>tt` | toggle transparent background (remembered per machine) |
+| `<leader>tt` | toggle transparent background (remembered per machine; in WezTerm it also makes the terminal see-through) |
 | `<leader>tc` | toggle smear cursor |
 | `<leader>e` | toggle Neo-tree file explorer |
 
@@ -87,6 +88,15 @@ Leader is `<Space>`. Press it and wait to see every keymap (which-key).
 ### Updating plugins
 
 `:lua vim.pack.update()`. Then commit `nvim/nvim-pack-lock.json` so the other machine gets the same versions.
+
+## WezTerm
+
+`wezterm/wezterm.lua`, shared by both systems. WezTerm reloads it on save.
+
+- **Colors** follow `themes/current`, so `set-theme.ps1` recolors open terminals too.
+- **Transparency** follows Neovim's `<leader>tt`: the terminal goes see-through (with blur on Windows 11) when it's on, and solid when it's off. The setting is remembered.
+- **Shell** on Windows is PowerShell with `-NoLogo` (PowerShell 7 if installed), so there's no "Microsoft Windows [Version ...]" banner.
+- No title bar (GlazeWM tiles it), and the tab bar only shows with 2+ tabs.
 
 ## Windows rice (GlazeWM + Zebar)
 
@@ -101,7 +111,7 @@ One command recolors GlazeWM window borders, the Zebar bar and Neovim's `vim.g.t
 .\themes\set-theme.ps1 rose-pine      # switch
 ```
 
-Themes: `tokyonight-{night,storm,moon}`, `rose-pine`, `rose-pine-moon`, `catppuccin-mocha`, `kanagawa-wave`.
+Themes: `tokyonight-{night,storm,moon}`, `rose-pine`, `rose-pine-moon`, `catppuccin-mocha`, `catppuccin-macchiato`, `kanagawa-wave`.
 Add one by copying an entry in `themes/palettes.json` (name it after a Neovim colorscheme).
 
 ### GlazeWM keys (mod = Alt)

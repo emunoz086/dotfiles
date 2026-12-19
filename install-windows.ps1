@@ -1,9 +1,10 @@
 # ============================================================
-# Windows setup for this repo: Neovim, GlazeWM (tiling WM) and Zebar (bar).
+# Windows setup for this repo: Neovim, WezTerm, GlazeWM (tiling WM) and Zebar (bar).
 #
 #   1. Installs dependencies with winget (skips anything already installed)
 #   2. Links configs into place with directory junctions (no admin needed):
 #        %LOCALAPPDATA%\nvim  -> <this repo>\nvim
+#        ~\.config\wezterm   -> <this repo>\wezterm
 #        ~\.glzr\glazewm     -> <this repo>\glazewm
 #        ~\.glzr\zebar       -> <this repo>\zebar
 #
@@ -23,6 +24,7 @@ $packages = [ordered]@{
   'BrechtSanders.WinLibs.POSIX.UCRT'  = 'gcc: compiles treesitter parsers'
   'ezwinports.make'                   = 'make: builds telescope-fzf-native'
   'DEVCOM.JetBrainsMonoNerdFont'      = 'Nerd Font for icons (Neovim and the Zebar bar)'
+  'wez.wezterm'                       = 'WezTerm terminal'
   'glzr-io.glazewm'                   = 'GlazeWM tiling window manager'
   'glzr-io.zebar'                     = 'Zebar status bar (GlazeWM starts it)'
 }
@@ -81,6 +83,7 @@ function Set-ConfigLink([string]$source, [string]$target) {
 
 $glzr = Join-Path $HOME '.glzr'
 Set-ConfigLink (Join-Path $PSScriptRoot 'nvim')    (Join-Path $env:LOCALAPPDATA 'nvim')
+Set-ConfigLink (Join-Path $PSScriptRoot 'wezterm') (Join-Path $HOME '.config\wezterm')
 Set-ConfigLink (Join-Path $PSScriptRoot 'glazewm') (Join-Path $glzr 'glazewm')
 Set-ConfigLink (Join-Path $PSScriptRoot 'zebar')   (Join-Path $glzr 'zebar')
 

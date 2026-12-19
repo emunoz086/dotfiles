@@ -5,6 +5,9 @@
 --
 -- The on/off state is saved per machine in Neovim's data folder
 -- (not in this repo), so it's remembered across restarts.
+--
+-- In WezTerm the toggle also switches the terminal's own background
+-- opacity: WezTerm reads the same state file (see wezterm/wezterm.lua).
 -- ============================================================
 local M = {}
 
@@ -47,9 +50,23 @@ local function clear_backgrounds()
   end
 end
 
+-- Tell WezTerm the state changed by setting the NVIM_TRANSPARENT user
+-- variable (escape sequence OSC 1337 SetUserVar). WezTerm then reloads its
+-- config, which reads the state file saved above. Other terminals ignore this.
+local function notify_terminal()
+  if vim.env.TERM_PROGRAM ~= 'WezTerm' then return end
+  local seq = string.format('\027]1337;SetUserVar=%s=%s\007', 'NVIM_TRANSPARENT', vim.base64.encode(M.enabled and '1' or '0'))
+  if vim.api.nvim_ui_send then
+    vim.api.nvim_ui_send(seq) -- Neovim 0.12+: writes straight to the terminal
+  else
+    io.stdout:write(seq)
+  end
+end
+
 function M.toggle()
   M.enabled = not M.enabled
   save()
+  notify_terminal()
   -- Reloading the theme restores its original backgrounds; the
   -- ColorScheme autocmd below then clears them again if enabled.
   if vim.g.colors_name then vim.cmd.colorscheme(vim.g.colors_name) end
