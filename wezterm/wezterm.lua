@@ -40,19 +40,22 @@ if is_windows then
   end
 end
 
--- [[ Colors ]]
--- themes/current holds the theme name picked with themes/set-theme.ps1.
--- This file lives in <dotfiles>/wezterm/, so the repo root is one level up.
--- Watching themes/current means switching themes recolors open windows too.
-local function find_theme_file()
+-- Finds a file in the dotfiles repo. This file lives in <dotfiles>/wezterm/,
+-- so the repo root is one level up (falls back to ~/dotfiles).
+local function find_repo_file(relative)
   local candidates = {
-    wezterm.config_dir .. '/../themes/current',
-    wezterm.home_dir .. '/dotfiles/themes/current',
+    wezterm.config_dir .. '/../' .. relative,
+    wezterm.home_dir .. '/dotfiles/' .. relative,
   }
   for _, path in ipairs(candidates) do
     if file_exists(path) then return path end
   end
 end
+
+-- [[ Colors ]]
+-- themes/current holds the theme name picked with themes/set-theme.ps1.
+-- Watching it means switching themes recolors open windows too.
+local function find_theme_file() return find_repo_file 'themes/current' end
 
 -- themes/palettes.json name -> WezTerm built-in color scheme
 local schemes = {
@@ -102,8 +105,23 @@ wezterm.on('user-var-changed', function(_, _, name, _)
 end)
 
 -- [[ Font ]]
-config.font = wezterm.font_with_fallback { 'JetBrainsMono Nerd Font', 'JetBrains Mono' }
-config.font_size = 11
+-- themes/font.json holds the family + size picked with themes/set-font.ps1.
+-- Watched like the theme, so changing it updates open windows.
+local font = { family = 'JetBrainsMono Nerd Font', size = 11 }
+local font_file = find_repo_file 'themes/font.json'
+if font_file then
+  local f = io.open(font_file, 'r')
+  local ok, parsed = pcall(wezterm.json_parse, f:read 'a')
+  f:close()
+  if ok and type(parsed) == 'table' then
+    font.family = parsed.family or font.family
+    font.size = tonumber(parsed.size) or font.size
+  end
+  wezterm.add_to_config_reload_watch_list(font_file)
+end
+-- Falls back to JetBrainsMono if the chosen font isn't installed on this machine.
+config.font = wezterm.font_with_fallback { font.family, 'JetBrainsMono Nerd Font', 'JetBrains Mono' }
+config.font_size = font.size
 
 -- [[ Window ]]
 -- No title bar (GlazeWM tiles the window anyway); edges stay resizable.

@@ -8,7 +8,7 @@ dotfiles/
 ├── wezterm/              WezTerm terminal config (Windows + Ubuntu)
 ├── glazewm/              Windows: GlazeWM tiling window manager config
 ├── zebar/                Windows: Zebar top bar (widget pack `rice`)
-├── themes/               one palette file + set-theme.ps1 to recolor everything
+├── themes/               shared theme + font, set-theme.ps1 / set-font.ps1 apply them everywhere
 ├── install-windows.ps1   Windows: installs dependencies + links the configs (-Rice adds GlazeWM/Zebar)
 ├── rice.ps1              Windows: turn GlazeWM + Zebar on/off, autostart at login
 └── install-ubuntu.sh     Ubuntu:  installs dependencies + links the config
@@ -126,6 +126,20 @@ One command recolors GlazeWM window borders, the Zebar bar and Neovim's `vim.g.t
 
 Themes: `tokyonight-{night,storm,moon}`, `rose-pine`, `rose-pine-moon`, `catppuccin-mocha`, `catppuccin-macchiato`, `kanagawa-wave`.
 Add one by copying an entry in `themes/palettes.json` (name it after a Neovim colorscheme).
+
+### Switching fonts
+
+One command sets the font for WezTerm and the Zebar bar (Neovim uses WezTerm's font):
+
+```powershell
+.\themes\set-font.ps1                                  # current font + installed Nerd Fonts
+.\themes\set-font.ps1 "FiraCode Nerd Font"             # switch family
+.\themes\set-font.ps1 "FiraCode Nerd Font" -Size 12    # family + terminal size
+.\themes\set-font.ps1 -Size 12                         # only the terminal size
+```
+
+The choice is saved in `themes/font.json`. WezTerm updates on its own, and Zebar is restarted.
+If the other PC doesn't have that font, WezTerm falls back to JetBrainsMono Nerd Font.
 
 ### GlazeWM keys (mod = Alt)
 

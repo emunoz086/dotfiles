@@ -2,6 +2,8 @@
 @import 'https://www.nerdfonts.com/assets/css/webfont.css';
 /* Palette variables (--bg, --fg, --accent, ...) */
 @import './theme.css';
+/* --font (written by themes/set-font.ps1) */
+@import './font.css';
 
 :root {
   --text-size: 13px;
@@ -21,7 +23,7 @@ body {
 }
 
 body {
-  font-family: 'JetBrainsMono Nerd Font', 'JetBrainsMono NF', ui-monospace, monospace;
+  font-family: var(--font, 'JetBrainsMono Nerd Font', ui-monospace, monospace);
   font-size: var(--text-size);
   color: var(--fg);
   user-select: none;
