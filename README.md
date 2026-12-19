@@ -9,7 +9,8 @@ dotfiles/
 ├── glazewm/              Windows: GlazeWM tiling window manager config
 ├── zebar/                Windows: Zebar top bar (widget pack `rice`)
 ├── themes/               one palette file + set-theme.ps1 to recolor everything
-├── install-windows.ps1   Windows: installs dependencies + links the configs
+├── install-windows.ps1   Windows: installs dependencies + links the configs (-Rice adds GlazeWM/Zebar)
+├── rice.ps1              Windows: turn GlazeWM + Zebar on/off, autostart at login
 └── install-ubuntu.sh     Ubuntu:  installs dependencies + links the config
 ```
 
@@ -20,11 +21,13 @@ dotfiles/
 ```powershell
 git clone https://github.com/emunoz086/dotfiles.git $HOME\dotfiles
 cd $HOME\dotfiles
-Set-ExecutionPolicy -Scope Process Bypass; .\install-windows.ps1
+Set-ExecutionPolicy -Scope Process Bypass; .\install-windows.ps1          # Neovim + WezTerm
+Set-ExecutionPolicy -Scope Process Bypass; .\install-windows.ps1 -Rice    # also GlazeWM + Zebar
 ```
 
 Links (directory junctions, no admin needed):
-`%LOCALAPPDATA%\nvim` → `~\dotfiles\nvim`, `~\.config\wezterm` → `~\dotfiles\wezterm`, `~\.glzr\glazewm` → `~\dotfiles\glazewm`, `~\.glzr\zebar` → `~\dotfiles\zebar`.
+`%LOCALAPPDATA%\nvim` → `~\dotfiles\nvim`, `~\.config\wezterm` → `~\dotfiles\wezterm`,
+and with `-Rice` also `~\.glzr\glazewm` → `~\dotfiles\glazewm`, `~\.glzr\zebar` → `~\dotfiles\zebar`.
 
 ### Ubuntu
 
@@ -100,7 +103,17 @@ Leader is `<Space>`. Press it and wait to see every keymap (which-key).
 
 ## Windows rice (GlazeWM + Zebar)
 
-Start **GlazeWM** from the Start menu; it launches the Zebar bar automatically.
+Optional: install it with `.\install-windows.ps1 -Rice`. Installing doesn't start it; use `rice.ps1`:
+
+```powershell
+.\rice.ps1 on              # start GlazeWM (it launches the Zebar bar)
+.\rice.ps1 off             # stop both; windows go back to normal
+.\rice.ps1 status          # what's running, and whether it autostarts
+.\rice.ps1 autostart on    # also start at login (autostart off to undo)
+```
+
+Don't like it? `.\rice.ps1 autostart off`, `.\rice.ps1 off`, then uninstall with
+`winget uninstall glzr-io.glazewm` and `winget uninstall glzr-io.zebar`.
 
 ### Switching themes
 

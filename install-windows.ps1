@@ -1,16 +1,25 @@
 # ============================================================
-# Windows setup for this repo: Neovim, WezTerm, GlazeWM (tiling WM) and Zebar (bar).
+# Windows setup for this repo.
+#
+#   .\install-windows.ps1          core: Neovim + WezTerm (and their tools)
+#   .\install-windows.ps1 -Rice    core + GlazeWM (tiling WM) + Zebar (bar)
 #
 #   1. Installs dependencies with winget (skips anything already installed)
 #   2. Links configs into place with directory junctions (no admin needed):
 #        %LOCALAPPDATA%\nvim  -> <this repo>\nvim
 #        ~\.config\wezterm   -> <this repo>\wezterm
-#        ~\.glzr\glazewm     -> <this repo>\glazewm
-#        ~\.glzr\zebar       -> <this repo>\zebar
+#        ~\.glzr\glazewm     -> <this repo>\glazewm   (-Rice only)
+#        ~\.glzr\zebar       -> <this repo>\zebar     (-Rice only)
+#
+# Installing the rice doesn't start it. Turn it on/off with .\rice.ps1
 #
 # Run from PowerShell (not as admin):
 #   Set-ExecutionPolicy -Scope Process Bypass; .\install-windows.ps1
 # ============================================================
+param(
+  # Also install and link GlazeWM + Zebar.
+  [switch]$Rice
+)
 $ErrorActionPreference = 'Stop'
 
 # winget id               why the config needs it
@@ -23,10 +32,12 @@ $packages = [ordered]@{
   'tree-sitter.tree-sitter-cli'       = 'nvim-treesitter (main branch) builds parsers with it'
   'BrechtSanders.WinLibs.POSIX.UCRT'  = 'gcc: compiles treesitter parsers'
   'ezwinports.make'                   = 'make: builds telescope-fzf-native'
-  'DEVCOM.JetBrainsMonoNerdFont'      = 'Nerd Font for icons (Neovim and the Zebar bar)'
+  'DEVCOM.JetBrainsMonoNerdFont'      = 'Nerd Font for icons (Neovim, WezTerm, the Zebar bar)'
   'wez.wezterm'                       = 'WezTerm terminal'
-  'glzr-io.glazewm'                   = 'GlazeWM tiling window manager'
-  'glzr-io.zebar'                     = 'Zebar status bar (GlazeWM starts it)'
+}
+if ($Rice) {
+  $packages['glzr-io.glazewm'] = 'GlazeWM tiling window manager'
+  $packages['glzr-io.zebar']   = 'Zebar status bar (GlazeWM starts it)'
 }
 
 # If the program is already on PATH (installed some other way), don't install a second copy
@@ -42,7 +53,7 @@ function Test-WingetInstalled([string]$id) {
   return $out -match [regex]::Escape($id)
 }
 
-Write-Host "`n== Installing dependencies ==" -ForegroundColor Cyan
+Write-Host "`n== Installing dependencies$(if ($Rice) { ' (with rice)' }) ==" -ForegroundColor Cyan
 foreach ($id in $packages.Keys) {
   if (Test-WingetInstalled $id) {
     Write-Host "  [skip] $id (already installed)" -ForegroundColor DarkGray
@@ -81,11 +92,13 @@ function Set-ConfigLink([string]$source, [string]$target) {
   Write-Host "  Linked $target -> $source"
 }
 
-$glzr = Join-Path $HOME '.glzr'
 Set-ConfigLink (Join-Path $PSScriptRoot 'nvim')    (Join-Path $env:LOCALAPPDATA 'nvim')
 Set-ConfigLink (Join-Path $PSScriptRoot 'wezterm') (Join-Path $HOME '.config\wezterm')
-Set-ConfigLink (Join-Path $PSScriptRoot 'glazewm') (Join-Path $glzr 'glazewm')
-Set-ConfigLink (Join-Path $PSScriptRoot 'zebar')   (Join-Path $glzr 'zebar')
+if ($Rice) {
+  $glzr = Join-Path $HOME '.glzr'
+  Set-ConfigLink (Join-Path $PSScriptRoot 'glazewm') (Join-Path $glzr 'glazewm')
+  Set-ConfigLink (Join-Path $PSScriptRoot 'zebar')   (Join-Path $glzr 'zebar')
+}
 
 Write-Host "`n== Check ==" -ForegroundColor Cyan
 foreach ($exe in 'nvim', 'git', 'rg', 'fd', 'node', 'tree-sitter', 'gcc', 'make') {
@@ -96,15 +109,26 @@ foreach ($exe in 'nvim', 'git', 'rg', 'fd', 'node', 'tree-sitter', 'gcc', 'make'
   }
 }
 
+$riceSteps = if ($Rice) {
+@"
+  3. Try the tiling setup (GlazeWM + Zebar bar):
+       .\rice.ps1 on        start it      .\rice.ps1 off     stop it
+       .\rice.ps1 autostart on            also start it when you log in
+"@
+} else {
+@"
+  3. Want the tiling setup (GlazeWM + Zebar bar) too? Run:
+       .\install-windows.ps1 -Rice
+"@
+}
+
 Write-Host @"
 
 Done. Next steps:
-  1. Set your terminal font to 'JetBrainsMono Nerd Font'
-     (Windows Terminal: Settings > your profile > Appearance > Font face).
-  2. Open a NEW terminal and run: nvim
+  1. Open WezTerm (already set to 'JetBrainsMono Nerd Font').
+  2. Run: nvim
      The first launch downloads all plugins; restart nvim once it finishes.
-  3. Start GlazeWM from the Start menu (it launches the Zebar bar).
-     Alt+Shift+E quits it, Alt+Shift+R reloads the config.
-  4. Switch colors for GlazeWM, Zebar and Neovim together:
+$riceSteps
+  4. Switch colors for WezTerm, Neovim (and GlazeWM/Zebar) together:
      .\themes\set-theme.ps1 rose-pine     (no argument lists the themes)
 "@
