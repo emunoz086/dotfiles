@@ -141,6 +141,7 @@ Add one by copying an entry in `themes/palettes.json` (name it after a Neovim co
 | `Alt+Enter` | Windows Terminal |
 | `Alt+Shift+Q` | close window |
 | `Alt+Shift+P` | pause GlazeWM |
+| `Alt+B` | hide/show the bar; windows grow into its space while hidden (`glazewm/toggle-bar.ps1`) |
 | `Alt+Shift+R` / `Alt+Shift+E` | reload config / quit GlazeWM |
 
 ### Bar

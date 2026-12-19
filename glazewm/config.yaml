@@ -10,8 +10,9 @@
 general:
   # Commands to run when the WM has started. This is useful for running a
   # script or launching another application.
-  # Example: The below command launches Zebar.
-  startup_commands: ['shell-exec zebar']
+  # Shows the Zebar bar and makes room for it (see toggle-bar.ps1 / Alt+B).
+  startup_commands:
+    - 'shell-exec --hide-window powershell -NoProfile -ExecutionPolicy Bypass -File %USERPROFILE%\.glzr\glazewm\toggle-bar.ps1 on'
 
   # Commands to run just before the WM is shutdown.
   # Example: The below command kills Zebar.
@@ -58,8 +59,10 @@ gaps:
 
   # Gap between windows and the screen edge.
   # top = Zebar widget height (30px, zebar/rice/zpack.json) + 4px gap below it.
+  # The `# bar:top` line is rewritten by toggle-bar.ps1 (Alt+B): 34px with the
+  # bar shown, 4px with it hidden. Change the values in that script, not here.
   outer_gap:
-    top: '34px'
+    top: '34px' # bar:top
     right: '4px'
     bottom: '4px'
     left: '4px'
@@ -224,6 +227,10 @@ keybindings:
   # is pressed again.
   - commands: ['wm-toggle-pause']
     bindings: ['alt+shift+p']
+
+  # Hide/show the Zebar bar; windows grow into its space while it's hidden.
+  - commands: ['shell-exec --hide-window powershell -NoProfile -ExecutionPolicy Bypass -File %USERPROFILE%\.glzr\glazewm\toggle-bar.ps1']
+    bindings: ['alt+b']
 
   # Change tiling direction. This determines where new tiling windows will
   # be inserted.
